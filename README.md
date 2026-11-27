@@ -78,7 +78,6 @@ flowchart TD
 ```text
 voice_assistant/
 ├── commands/                   # Modular intent command executors
-│   ├── app_control.py          # Launch desktop applications & websites
 │   ├── coder.py                # Coding assistant & screen problem solver
 │   ├── knowledge.py            # Wikipedia lookups & informational queries
 │   ├── media.py                # Media controls & music playback
@@ -87,20 +86,18 @@ voice_assistant/
 │   ├── tool_runner.py          # Dynamic tool execution dispatcher
 │   ├── vision.py               # Vision and screenshot capabilities
 │   ├── weather.py              # Weather queries via OpenWeatherMap API
-│   └── web_search.py           # Web search routing
+│   └── web_search.py           # DuckDuckGo web search queries
 ├── core/                       # Core engine components
 │   ├── ai_brain.py             # Dual-brain (Gemini Online + Ollama/Fallback)
 │   ├── assistant_engine.py     # Main engine loop, routing, and hotkey binding
 │   ├── context_manager.py      # Conversation turn & context manager
 │   └── memory.py               # Persistent user memory store
-├── nlp/                        # Natural Language Processing
-│   ├── entity_extractor.py     # Parameter & entity parsing
-│   └── intent_classifier.py    # Offline intent classification pipeline
 ├── speech/                     # Speech recognition & generation
-│   ├── recognizer.py           # Speech-to-text listener
+│   ├── recognizer.py           # Speech-to-text listener (faster-whisper + openwakeword)
 │   └── tts.py                  # Thread-safe dual TTS (Edge-TTS & pyttsx3)
 ├── utils/                      # Utilities
-│   └── logger.py               # Formatted console & file logger
+│   ├── logger.py               # Formatted console & file logger
+│   └── text.py                 # Markdown/text cleanup helpers
 ├── .env.example                # Example environment variable template
 ├── .gitignore                  # Git ignore rules (secrets, cache, etc.)
 ├── assistant_model.pkl         # Pre-trained scikit-learn offline intent model

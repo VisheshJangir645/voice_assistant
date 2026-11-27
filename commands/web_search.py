@@ -1,7 +1,7 @@
 from duckduckgo_search import DDGS
-import logging
+from utils.logger import setup_logger
 
-logger = logging.getLogger("WebSearch")
+logger = setup_logger("WebSearch")
 
 def search_the_web(query):
     """Searches the web and returns a clean, spoken summary of the top result."""

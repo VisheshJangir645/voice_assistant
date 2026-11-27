@@ -9,6 +9,7 @@ import time
 import tkinter as tk
 from faster_whisper import WhisperModel
 from openwakeword.model import Model as WakeWordModel
+from config import Config
 from utils.logger import setup_logger
 
 logger = setup_logger("SpeechRecognizer")
@@ -43,7 +44,7 @@ class SpeechRecognizer:
         result = [None]
         
         root = tk.Tk()
-        root.title("Alexa - Silent Command")
+        root.title(f"{Config.ASSISTANT_NAME} - Silent Command")
         
         window_width = 600
         window_height = 60
@@ -146,7 +147,7 @@ class SpeechRecognizer:
                 return self.record_command()
 
     def record_command(self):
-        logger.info("🟢 Alexa is actively listening to your command...")
+        logger.info(f"🟢 {Config.ASSISTANT_NAME} is actively listening to your command...")
         frames = []
         
         silence_frames = 0
@@ -209,3 +210,26 @@ class SpeechRecognizer:
             logger.info(f"Recognized Command: {text}")
             return text
         return None
+
+    def close(self):
+        """Release PyAudio stream and PortAudio resources cleanly."""
+        try:
+            if getattr(self, "stream", None) is not None:
+                self.stream.stop_stream()
+                self.stream.close()
+                self.stream = None
+        except Exception as e:
+            logger.warning(f"Error closing audio stream: {e}")
+
+        try:
+            if getattr(self, "audio", None) is not None:
+                self.audio.terminate()
+                self.audio = None
+        except Exception as e:
+            logger.warning(f"Error terminating PyAudio: {e}")
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        self.close()

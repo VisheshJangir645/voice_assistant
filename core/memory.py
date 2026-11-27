@@ -1,15 +1,18 @@
 import json
 import os
+from config import Config
 from utils.logger import setup_logger
 
 logger = setup_logger("Memory")
 
 # The permanent brain file will be saved right next to your main.py
-MEMORY_FILE = "jarvis_memory.json"
+MEMORY_FILE = Config.MEMORY_PATH
 
 def save_fact(fact):
     """Saves a new fact to the permanent JSON database."""
     memories = get_all_facts()
+    if fact in memories:
+        return "I already remember that."
     memories.append(fact)
     
     try:

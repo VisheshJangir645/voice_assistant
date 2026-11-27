@@ -86,14 +86,11 @@ data = [
     ("write code to print hello world", "WRITE_CODE"),
 
     # --- CODING COMMANDS (MULTI-LANGUAGE) ---
-    ("write a python script to sort a list", "WRITE_CODE"),
     ("write a python script and test it to make sure it works", "AGENT_CODE"),
     ("build a basic news fact checking module and test it", "AGENT_CODE"),
     ("create an autonomous script for this and run it", "AGENT_CODE"),
     ("write a python module and execute it to see if it works", "AGENT_CODE"),
     ("build a fake news detector script and test the output", "AGENT_CODE"),
-    ("code a c++ program using stl containers", "WRITE_CODE"),
-    ("create an html website with smooth animations", "WRITE_CODE"),
     ("write a java application to read a file", "WRITE_CODE"),
     ("create a javascript react component", "WRITE_CODE"),
     ("code a rust backend server", "WRITE_CODE"),
@@ -102,7 +99,6 @@ data = [
     ("write a bash script to automate backups", "WRITE_CODE"),
     ("can you code a quick ruby script for me", "WRITE_CODE"),
     ("help me write a go language microservice", "WRITE_CODE"),
-    ("write code to print hello world", "WRITE_CODE"),
 
     # --- CUSTOM TOOL COMMANDS ---
     ("check this headline for me", "USE_FACT_CHECKER"),
@@ -123,7 +119,6 @@ data = [
     ("alexa please remember this fact for later", "REMEMBER_FACT"),
     
     # --- AUTONOMOUS AGENT COMMANDS ---
-    ("write a python script and test it to make sure it works", "AGENT_CODE"),
     ("build an app and run it yourself", "AGENT_CODE"),
     ("write an automated test script and fix any bugs", "AGENT_CODE"),
     ("create a python program and execute it", "AGENT_CODE"),
@@ -157,12 +152,6 @@ data = [
     ("build a solution for the visual prompt", "SOLVE_SCREEN_PROBLEM"),
 
     # --- VISION COMMANDS ---
-    ("look at my screen and tell me what this is", "VISION_COMMAND"),
-    ("what am i looking at right now", "VISION_COMMAND"),
-    ("read this error message on my screen", "VISION_COMMAND"),
-    ("jarvis can you see this graph", "VISION_COMMAND"),
-    ("explain this diagram to me", "VISION_COMMAND"),
-    ("what does this webpage say", "VISION_COMMAND"),
     ("look at my screen and tell me what this is", "VISION_COMMAND"),
     ("what am i looking at right now", "VISION_COMMAND"),
     ("read this error message on my screen", "VISION_COMMAND"),

@@ -3,9 +3,12 @@ import time
 import threading
 import queue
 import asyncio
+import tempfile
+import uuid
 import edge_tts
 import pyttsx3
 import pygame
+from config import Config
 from utils.logger import setup_logger
 
 logger = setup_logger("TTS")
@@ -25,30 +28,28 @@ class TextToSpeech:
 
     def _play_edge_tts(self, text, voice="en-US-AriaNeural"):
         """Generates and plays ultra-realistic neural speech."""
-        audio_file = "temp_speech.mp3"
-        
-        # Asynchronously fetch the audio from Microsoft's Edge servers
+        audio_file = os.path.join(tempfile.gettempdir(), f"va_tts_{uuid.uuid4().hex}.mp3")
+
         async def _generate():
             communicate = edge_tts.Communicate(text, voice)
             await communicate.save(audio_file)
-            
-        asyncio.run(_generate())
-        
-        # Play the generated mp3 file
-        pygame.mixer.music.load(audio_file)
-        pygame.mixer.music.play()
-        
-        # Wait for the audio to finish playing
-        while pygame.mixer.music.get_busy():
-            time.sleep(0.1)
-            
-        # Clean up the temporary file so it doesn't clutter your drive
-        pygame.mixer.music.unload()
-        if os.path.exists(audio_file):
-            try:
-                os.remove(audio_file)
-            except Exception as e:
-                logger.warning(f"Could not delete temp audio file: {e}")
+
+        try:
+            asyncio.run(_generate())
+
+            pygame.mixer.music.load(audio_file)
+            pygame.mixer.music.play()
+
+            while pygame.mixer.music.get_busy():
+                time.sleep(0.1)
+
+            pygame.mixer.music.unload()
+        finally:
+            if os.path.exists(audio_file):
+                try:
+                    os.remove(audio_file)
+                except Exception as e:
+                    logger.warning(f"Could not delete temp audio file: {e}")
 
     def _play_offline_tts(self, text):
         """
@@ -57,15 +58,18 @@ class TextToSpeech:
         """
         try:
             engine = pyttsx3.init()
-            engine.setProperty('rate', 170)
-            engine.setProperty('volume', 1.0)
-            voices = engine.getProperty('voices')
-            
-            # Find a female voice if available, otherwise use default
-            for voice in voices:
-                if "Zira" in voice.name or "female" in voice.name.lower():
-                    engine.setProperty('voice', voice.id)
-                    break
+            engine.setProperty('rate', getattr(Config, 'SPEECH_RATE', 150))
+            engine.setProperty('volume', getattr(Config, 'SPEECH_VOLUME', 1.0))
+            voices = engine.getProperty('voices') or []
+            voice_id = getattr(Config, 'VOICE_ID', 1)
+
+            if 0 <= voice_id < len(voices):
+                engine.setProperty('voice', voices[voice_id].id)
+            else:
+                for voice in voices:
+                    if "Zira" in voice.name or "female" in voice.name.lower():
+                        engine.setProperty('voice', voice.id)
+                        break
                     
             engine.say(text)
             engine.runAndWait()
@@ -125,3 +129,9 @@ class TextToSpeech:
     def is_busy(self):
         """Checks if currently speaking OR if there is a backlog in the queue."""
         return self._is_speaking or not self.speech_queue.empty()
+
+    def stop(self):
+        """Signal the speech worker thread to shut down gracefully."""
+        self.speech_queue.put(None)
+        if getattr(self, "worker_thread", None) is not None and self.worker_thread.is_alive():
+            self.worker_thread.join(timeout=2)
